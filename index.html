@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadPulse — Instagram CSV Leads & Outreach Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Drag & Drop Overlay -->
+  <div id="dropOverlay" class="drop-overlay" hidden>
+    <div class="drop-card">
+      <div class="drop-icon" aria-hidden="true">📂</div>
+      <h2>CSV file yahan drop karo</h2>
+      <p>Instant parse, charts update &amp; 1-click Instagram DM hub ready</p>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">LeadPulse <span class="brand-tag">IG Hub</span></div>
+        <div class="brand-sub" id="datasetLabel">Loading dataset…</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+      <button type="button" class="btn btn-primary" id="importCsvBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import CSV
+      </button>
+      <button type="button" class="btn btn-secondary" id="exportCsvBtn" title="Export leads with your outreach statuses & notes">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+      <button type="button" class="btn btn-ghost btn-icon" id="templatesBtn" title="Manage DM templates" aria-label="Manage DM templates">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button type="button" class="btn btn-ghost btn-icon" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg id="themeIconSun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="themeIconMoon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="Summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Leads</span>
+          <span class="kpi-dot dot-indigo"></span>
+        </div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-meta" id="kpiFilteredMeta">All imported rows</div>
+      </div>
+
+      <div class="kpi-card kpi-clickable" data-quick-filter="hot" title="Click to filter high-priority leads">
+        <div class="kpi-top">
+          <span class="kpi-label">Hot &amp; Verified</span>
+          <span class="kpi-dot dot-emerald"></span>
+        </div>
+        <div class="kpi-value" id="kpiHigh">0</div>
+        <div class="kpi-meta" id="kpiHighMeta">Healthcare + Direct Intent</div>
+      </div>
+
+      <div class="kpi-card kpi-clickable" data-quick-filter="recent24" title="Click to filter freshest leads (last 24h of dataset)">
+        <div class="kpi-top">
+          <span class="kpi-label">Fresh (≤ 24h)</span>
+          <span class="kpi-dot dot-amber"></span>
+        </div>
+        <div class="kpi-value" id="kpiFresh">0</div>
+        <div class="kpi-meta" id="kpiFreshMeta">Relative to latest comment</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Outreach Progress</span>
+          <span class="kpi-dot dot-pink"></span>
+        </div>
+        <div class="kpi-value"><span id="kpiContacted">0</span><span class="kpi-denom" id="kpiContactedDenom"> / 0</span></div>
+        <div class="progress-track"><div class="progress-fill" id="kpiProgressBar"></div></div>
+        <div class="kpi-meta" id="kpiRepliedMeta">0 replied · 0 interested</div>
+      </div>
+    </section>
+
+    <!-- Visual Analytics Grid -->
+    <section class="charts-grid" id="chartsSection" aria-label="Lead analytics">
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Priority Breakdown</h3>
+            <p class="panel-sub">Click slice/row to filter</p>
+          </div>
+          <button type="button" class="link-btn" id="toggleChartsBtn">Hide Charts</button>
+        </div>
+        <div class="donut-layout" id="priorityChart"></div>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Leads Timeline (IST)</h3>
+            <p class="panel-sub">Daily lead volume — click bar to filter</p>
+          </div>
+          <span class="panel-badge" id="timelineSpan">—</span>
+        </div>
+        <div class="bar-chart" id="timelineChart"></div>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Top Source Creators</h3>
+            <p class="panel-sub">Where leads came from — click to filter</p>
+          </div>
+        </div>
+        <div class="hbar-list" id="creatorChart"></div>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Website Niche</h3>
+            <p class="panel-sub">Click to target specific category</p>
+          </div>
+        </div>
+        <div class="hbar-list" id="nicheChart"></div>
+      </div>
+    </section>
+
+    <!-- Compact show charts bar when hidden -->
+    <div id="chartsCollapsedBar" class="collapsed-bar" hidden>
+      <span>Analytics charts hidden</span>
+      <button type="button" class="link-btn" id="showChartsBtn">Show Charts</button>
+    </div>
+
+    <!-- Toolbar / Filters -->
+    <section class="panel toolbar-panel" aria-label="Search and filter leads">
+      <div class="search-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search @username, comment, niche, creator, notes… (press /)" autocomplete="off" />
+          <button type="button" class="clear-search" id="clearSearchBtn" hidden aria-label="Clear search">×</button>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button type="button" class="view-btn active" id="viewTableBtn" data-view="table">Table</button>
+          <button type="button" class="view-btn" id="viewCardsBtn" data-view="cards">Cards</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="pill-group" id="priorityPills" role="group" aria-label="Priority filter"></div>
+
+        <div class="select-group">
+          <select id="statusFilter" aria-label="Filter by outreach status">
+            <option value="">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Replied">Replied</option>
+            <option value="Interested">Interested</option>
+            <option value="Skipped">Skipped</option>
+          </select>
+
+          <select id="timeFilter" aria-label="Filter by recency">
+            <option value="">All Dates</option>
+            <option value="24h">Fresh ≤ 24h</option>
+            <option value="3d">Last 3 Days</option>
+            <option value="7d">Last 7 Days</option>
+          </select>
+
+          <select id="creatorFilter" aria-label="Filter by source creator">
+            <option value="">All Creators</option>
+          </select>
+
+          <select id="nicheFilter" aria-label="Filter by niche">
+            <option value="">All Niches</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Sort leads">
+            <option value="newest">Sort: Newest First</option>
+            <option value="priority">Sort: Highest Priority</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="rank">Sort: CSV Rank</option>
+            <option value="username">Sort: Username A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filter-bar">
+        <div class="active-chips" id="activeChips"></div>
+        <div class="filter-right">
+          <label class="checkbox-label">
+            <input type="checkbox" id="hideDevsToggle" />
+            Hide possible devs/agencies
+          </label>
+          <span class="result-count" id="resultCount">Showing 0 leads</span>
+          <button type="button" class="link-btn" id="resetFiltersBtn" hidden>Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leads View Container -->
+    <section id="leadsContainer" class="leads-section">
+      <!-- Table View -->
+      <div class="panel table-wrap" id="tableView">
+        <table class="leads-table">
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Priority</th>
+              <th>Comment</th>
+              <th>When (IST)</th>
+              <th>Source / Niche</th>
+              <th>Status</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Cards View -->
+      <div class="cards-grid" id="cardsView" hidden></div>
+
+      <!-- Empty State -->
+      <div class="panel empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">📂</div>
+        <h3 id="emptyTitle">Apni Instagram Leads CSV import karo</h3>
+        <p id="emptySub">CSV drag &amp; drop karo ya select karo — data 100% private tumhare browser mein hi rehta hai.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" id="emptyImportBtn">Import CSV</button>
+          <button type="button" class="btn btn-secondary" id="emptyDemoBtn">Try 5 Demo Leads</button>
+          <button type="button" class="btn btn-ghost" id="emptyResetBtn" hidden>Reset Filters</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Right Slide-Over Lead Detail & DM Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="leadDrawer" class="drawer" aria-label="Lead details and Instagram message composer" hidden>
+    <div class="drawer-head">
+      <div class="drawer-nav">
+        <button type="button" class="btn btn-ghost btn-sm" id="prevLeadBtn" title="Previous lead (↑ / K)">← Prev</button>
+        <span class="drawer-pos" id="drawerPosition">1 / 1</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="nextLeadBtn" title="Next lead (↓ / J)">Next →</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" id="closeDrawerBtn" aria-label="Close drawer">✕</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <!-- Populated safely via JS -->
+    </div>
+  </aside>
+
+  <!-- Import Mode Modal -->
+  <div id="importModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-head">
+        <h3 id="importModalTitle">Import CSV Options</h3>
+        <button type="button" class="btn btn-ghost btn-icon" id="closeImportModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="importFileSummary" class="modal-text"></p>
+        <div class="import-preview" id="importPreview"></div>
+        <div class="radio-options">
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="replace" checked />
+            <div>
+              <strong>Replace current list</strong>
+              <span>Nayi CSV load hogi (existing contacted statuses/notes safe rahenge username match se)</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="merge" />
+            <div>
+              <strong>Merge with current list</strong>
+              <span>Duplicate @usernames skip/update honge, naye leads add ho jayenge</span>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="cancelImportBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmImportBtn">Import Leads</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Templates Manager Modal -->
+  <div id="templatesModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="templatesModalTitle">
+      <div class="modal-head">
+        <h3 id="templatesModalTitle">DM Message Templates</h3>
+        <button type="button" class="btn btn-ghost btn-icon" id="closeTemplatesModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">
+          Variables use karo: <code>{username}</code>, <code>{name}</code>, <code>{niche}</code>, <code>{comment}</code>, <code>{source}</code>.
+          Har lead pe click karne par ye auto-fill ho jayenge!
+        </p>
+        <div id="templatesEditorList" class="templates-editor"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="resetTemplatesBtn">Reset Defaults</button>
+        <button type="button" class="btn btn-primary" id="saveTemplatesBtn">Save Templates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

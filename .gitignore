@@ -1,0 +1,6 @@
+# Private local lead files — NEVER commit to public repo
+*.csv
+default-leads.js
+instagram_website_leads_*.md
+.DS_Store
+Thumbs.db
